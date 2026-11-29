@@ -35,7 +35,7 @@ Por que cada escolha:
 
 - O app manda áudio bruto. A chroma (quanto de cada uma das 12 notas há na janela) está dentro do `.tflite`, então o app não calcula FFT nem MFCC em Dart. Por que isso e por que o modelo roda no aparelho: [ADR 0001](adr/0001-inferencia-no-aparelho.md).
 - Janela de 1,5 s. É o tamanho que o modelo foi treinado para olhar (`input_samples` no `model_info.json`: 33 075 amostras a 22 050 Hz).
-- Fora da thread da interface. Rodar o modelo na thread da interface seguraria o desenho da tela enquanto ele calcula. O tempo no computador é de 8,78 ms por janela (`export_report.json` do backend, `latency_ms_tflite_1thread`); no celular ainda não foi medido (seção 7.2).
+- Fora da thread da interface. Rodar o modelo na thread da interface seguraria o desenho da tela enquanto ele calcula. No computador, o tempo é de 9,02 ms por janela no v3 e 8,78 ms no v3_meu (`latency_ms_tflite_1thread` do `export_report.json` das releases `model-v3` e `model-v3-meu` do backend); no celular ainda não foi medido (seção 7.2).
 - O estabilizador existe porque a leitura isolada erra. Uma leitura errada no meio de duas certas não deveria virar um erro na tela. Com 2 de 3, ela é ignorada. O custo é a demora: depois de um silêncio, o acorde só aparece com três leituras (1,5 s), e trocando de um acorde para outro, com duas leituras iguais (1 s).
 - O tocar junto não usa o estabilizador. Ele pede as leituras cruas (`rawReadings: true` em `services/chord_recognizer_factory.dart`), porque a `PlayAlongEngine` faz a conta dela (seção 3).
 - Sem internet. O app não pede permissão de internet. O modo servidor saiu do app: [ADR 0003](adr/0003-sem-modo-servidor.md).
@@ -180,7 +180,7 @@ Esperado pelo código: as leituras saem a cada 500 ms, e o acorde só aparece co
 
 ### 7.2 O tempo de cada leitura do modelo
 
-Hoje o app guarda `lastInferenceMicros` (`on_device_chord_service.dart`) só no registro de debug, e nenhum arquivo do repositório guarda o tempo no celular. O ADR 0001 diz que no celular a medida ainda não foi feita, e o único número salvo é o do computador: 8,78 ms no float32 com 1 thread (`export_report.json` do backend, `latency_ms_tflite_1thread`).
+Hoje o app guarda `lastInferenceMicros` (`on_device_chord_service.dart`) só no registro de debug, e nenhum arquivo do repositório guarda o tempo no celular. O ADR 0001 diz que no celular a medida ainda não foi feita, e os únicos números salvos são os do computador, no float32 com 1 thread: 9,02 ms no v3 e 8,78 ms no v3_meu (`latency_ms_tflite_1thread` do `export_report.json` das releases `model-v3` e `model-v3-meu` do backend).
 
 Como medir no iPhone, para cada modelo:
 
